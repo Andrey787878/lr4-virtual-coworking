@@ -120,7 +120,7 @@ TASK-001, ветка `feature/TASK-001`, исходный коммит `b3cc339`
 
 Студент принял замечание о постоянной автоматической проверке отказа реального PostgreSQL-соединения: «давай авто я принмиаю все».
 
-В `tests/test_postgres_connection_refusal.py` добавлен `test_real_postgres_connection_refusal_blocks_web_and_worker`. Тест резервирует loopback-порт сокетом без `listen`, использует настоящий `PostgresReadinessAdapter` и Flask test client, проверяя HTTP 503 и `ready=false`; затем на том же порту запускает `worker.main` и проверяет ожидаемый `SystemExit`. Тест не требует `TEST_DATABASE_URL` и не обращается к системной PostgreSQL. Изменения приложения не понадобились.
+В отдельном сеансе Codex CLI с GPT‑6 Luna High `01a283f1-6f69-7f32-84c4-ed4682b46a8c` добавлен `tests/test_postgres_connection_refusal.py`, коммит `d28d20c`. Тест резервирует loopback-порт сокетом без `listen`, использует настоящий `PostgresReadinessAdapter` и Flask test client, проверяя HTTP 503 и `ready=false`. Затем на том же порту запускает `worker.main` и проверяет ожидаемый `SystemExit`. Тест работает без `TEST_DATABASE_URL` и без обращения к системной PostgreSQL.
 
 Проверки после добавления теста (Python из `../task001-venv/Scripts/python.exe`):
 
@@ -129,7 +129,9 @@ TASK-001, ветка `feature/TASK-001`, исходный коммит `b3cc339`
 | `-m pytest tests/test_postgres_connection_refusal.py -v` | exit 0; 1 passed |
 | `-m pytest` | exit 0; 6 passed, 1 skipped (интеграционному тесту нужна `TEST_DATABASE_URL`) |
 | `-m ruff check .` | exit 0; All checks passed |
+| `-m pytest -q` с `TEST_DATABASE_URL` для отдельной чистой PostgreSQL | exit 0, 7 passed |
+| `openspec validate --all --strict --no-interactive` | exit 0, 2 passed |
 
 ## Итоговый результат
 
-Каркас реализован в `feature/TASK-001`. OpenSpec показывает 4/4 подзадач и прошёл строгую проверку. Стендовое восстановление проверено в пределах карточки. Ветка ожидает приёмки студента и слияния в `main`.
+Каркас реализован в `feature/TASK-001`. OpenSpec показывает 4/4 подзадач и прошёл строгую проверку. Стендовое восстановление проверено в пределах карточки. Студент принял результат с постоянным тестом отказа соединения. Решение о слиянии принято, история карточки сохраняется в `main` через merge-коммит.

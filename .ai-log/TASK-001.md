@@ -118,7 +118,17 @@ TASK-001, ветка `feature/TASK-001`, исходный коммит `b3cc339`
 
 ## Принятые и отклонённые замечания
 
-Решение студента о том, достаточно ли разовой проверки или нужен постоянный автоматический тест отказа соединения, ожидается.
+Студент принял замечание о постоянной автоматической проверке отказа реального PostgreSQL-соединения: «давай авто я принмиаю все».
+
+В `tests/test_postgres_connection_refusal.py` добавлен `test_real_postgres_connection_refusal_blocks_web_and_worker`. Тест резервирует loopback-порт сокетом без `listen`, использует настоящий `PostgresReadinessAdapter` и Flask test client, проверяя HTTP 503 и `ready=false`; затем на том же порту запускает `worker.main` и проверяет ожидаемый `SystemExit`. Тест не требует `TEST_DATABASE_URL` и не обращается к системной PostgreSQL. Изменения приложения не понадобились.
+
+Проверки после добавления теста (Python из `../task001-venv/Scripts/python.exe`):
+
+| Команда | Результат |
+|---|---|
+| `-m pytest tests/test_postgres_connection_refusal.py -v` | exit 0; 1 passed |
+| `-m pytest` | exit 0; 6 passed, 1 skipped (интеграционному тесту нужна `TEST_DATABASE_URL`) |
+| `-m ruff check .` | exit 0; All checks passed |
 
 ## Итоговый результат
 

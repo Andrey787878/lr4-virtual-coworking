@@ -43,7 +43,7 @@ Python 3.12 окружение. Перед запуском задайте `DATA
 
 ```powershell
 $env:TEST_DATABASE_URL = "postgresql://.../lr4_task044_test"
-../task001-venv/Scripts/python.exe -m pytest -v `
+python -m pytest -v `
   tests/test_postgres_integration.py::test_outbox_transaction_restart_reconcile_retry_and_lease_fencing
 ```
 
@@ -63,24 +63,17 @@ PostgreSQL, не в памяти worker.
 `TEST_DATABASE_URL` и `UPGRADE_DATABASE_URL`. Команды сборки, тестов и анализа:
 
 ```powershell
-../task001-venv/Scripts/python.exe -m build --outdir ../task044-build
-../task001-venv/Scripts/python.exe -m pytest -v
-../task001-venv/Scripts/python.exe -m ruff check .
+python -m build
+python -m pytest -v
+python -m ruff check .
 $env:OPENSPEC_TELEMETRY = '0'
-../tools/openspec/openspec.exe validate task-044-outbox --strict --json
+openspec validate task-044-outbox --strict --json
 ```
 
 Сквозной pytest запускает два отдельных worker-процесса и проверяет результат по
 состоянию PostgreSQL. Backup/restore тестовой БД выполняется средствами
 PostgreSQL (`pg_dump`/`pg_restore`) и не заменяет полный системный AC-29.
 
-## Проверки разработчика
-
-```powershell
-python -m build
-pytest
-ruff check .
-```
-
 Интеграционные тесты используют `TEST_DATABASE_URL` и `UPGRADE_DATABASE_URL`
 для двух отдельных пустых тестовых БД. Тесты не создают базы или кластеры.
+Команда проверки OpenSpec требует установленного OpenSpec 2.4.1.

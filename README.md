@@ -82,3 +82,12 @@ PostgreSQL (`pg_dump`/`pg_restore`) и не заменяет полный сис
 Интеграционные тесты используют `TEST_DATABASE_URL` и `UPGRADE_DATABASE_URL`
 для двух отдельных пустых тестовых БД. Тесты не создают базы или кластеры.
 Команда проверки OpenSpec требует установленного OpenSpec 2.4.1.
+
+## Автоматические проверки
+
+[Протоколы GitHub Actions](https://github.com/Andrey787878/lr4-virtual-coworking/actions/workflows/ci.yml)
+
+При отправке изменений и создании pull request GitHub Actions собирает
+пакет на Python 3.12, устанавливает wheel, запускает Ruff и pytest.
+PostgreSQL 18 работает во временном контейнере. Для чистой установки
+и обновления схемы используются разные базы данных.

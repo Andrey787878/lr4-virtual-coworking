@@ -1,4 +1,27 @@
-# Каркас ЛР4
+# Виртуальный коворкинг · ЛР4
+
+[![Проверки main](https://github.com/Andrey787878/lr4-virtual-coworking/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Andrey787878/lr4-virtual-coworking/actions/workflows/ci.yml)
+[Релизы](https://github.com/Andrey787878/lr4-virtual-coworking/releases) · [История разработки](https://github.com/Andrey787878/lr4-virtual-coworking/commits/main/)
+
+**Вариант 20.** Как обработать фоновое задание ровно один раз на стенде,
+если первый процесс потерял ответ? Воркер сохраняет исходный ID операции
+и после перезапуска сверяет результат. Демонстрация заканчивается двумя
+записями о попытках и одной записью о выполненной операции.
+
+## Карточки и независимое ревью
+
+| Задача | Подзадачи OpenSpec | Проверка и решение |
+| --- | --- | --- |
+| [TASK-001 · Каркас и БД](https://github.com/Andrey787878/lr4-virtual-coworking/issues/1) | [План](openspec/changes/task-001-foundation/tasks.md) | [Отказ подключения к БД](.ai-log/TASK-001.md#L111) |
+| [TASK-044 · Фоновая очередь](https://github.com/Andrey787878/lr4-virtual-coworking/issues/2) | [План](openspec/changes/task-044-outbox/tasks.md) | [Изоляция демо-адаптера](.ai-log/TASK-044.md#L87) |
+
+TASK-001 даёт TASK-044 общую PostgreSQL, механизм миграций и точку запуска
+воркера. [Граф зависимостей ЛР3](context/lr3/planning/dependencies.md)
+показывает место обеих задач в проекте.
+
+Реализацию и независимое ревью выполняли в разных сеансах Codex CLI.
+После приёмки ветки объединили локально. Карточки GitHub содержат
+сводки из журналов и ссылки на исправления.
 
 Поставка содержит web-процесс и отдельный worker одной версии. Оба используют
 `DATABASE_URL` и общую PostgreSQL. Web readiness вызывает прикладной сценарий;
@@ -40,11 +63,13 @@ Python 3.12 окружение. Перед запуском задайте `DATA
 
 ## Воспроизводимая демонстрация
 
-Выполните из каталога проекта на выделенной пустой тестовой PostgreSQL, уже
-обновлённой до head:
+> Тест очищает таблицы очереди. Не используйте базу с ценными данными.
+
+Выполните из каталога проекта на отдельной пустой тестовой БД PostgreSQL.
+Тест применит миграции самостоятельно. Укажите адрес своей тестовой базы.
 
 ```powershell
-$env:TEST_DATABASE_URL = "postgresql://.../lr4_task044_test"
+$env:TEST_DATABASE_URL = "postgresql://localhost:5432/lr4_task044_test"
 python -m pytest -v `
   tests/test_postgres_integration.py::test_outbox_transaction_restart_reconcile_retry_and_lease_fencing
 ```
@@ -64,24 +89,29 @@ PostgreSQL, не в памяти worker.
 его контракта идемпотентности и сверки. Эта поставка не реализует предметные
 бронирования, платежи, календарь и внешних провайдеров.
 
-Полный набор проверок запускается на выделенных пустых БД PostgreSQL через
-`TEST_DATABASE_URL` и `UPGRADE_DATABASE_URL`. Команды сборки, тестов и анализа:
+## Полный прогон
+
+> **Важно.** Тесты очищают таблицы очереди. Используйте две разные пустые
+> тестовые БД без ценных данных. После демонстрации для полного прогона
+> создайте свежие базы. Не используйте рабочую БД.
+
+Создайте базы lr4_test и lr4_upgrade, доступные текущему пользователю
+PostgreSQL, либо подставьте свои адреса. Для проверки спецификаций нужен
+OpenSpec 2.4.1.
 
 ```powershell
+$env:TEST_DATABASE_URL = "postgresql://localhost:5432/lr4_test"
+$env:UPGRADE_DATABASE_URL = "postgresql://localhost:5432/lr4_upgrade"
 python -m build --outdir ../dist
 python -m pytest -v
 python -m ruff check .
 $env:OPENSPEC_TELEMETRY = '0'
-openspec validate task-044-outbox --strict --json
+openspec validate --all --strict --no-interactive
 ```
 
 Сквозной pytest запускает два отдельных worker-процесса и проверяет результат по
 состоянию PostgreSQL. Backup/restore тестовой БД выполняется средствами
 PostgreSQL (`pg_dump`/`pg_restore`) и не заменяет полный системный AC-29.
-
-Интеграционные тесты используют `TEST_DATABASE_URL` и `UPGRADE_DATABASE_URL`
-для двух отдельных пустых тестовых БД. Тесты не создают базы или кластеры.
-Команда проверки OpenSpec требует установленного OpenSpec 2.4.1.
 
 ## Автоматические проверки
 

@@ -17,14 +17,6 @@ class PostgresDemoAdapter:
     def __init__(self, database_url: str, *, drop_ack_once: bool = False) -> None:
         self._database_url = database_url
         self._drop_ack_once = drop_ack_once
-        with psycopg.connect(database_url) as connection:
-            connection.execute(
-                """CREATE TABLE IF NOT EXISTS demo_adapter_effects (
-                    operation_id uuid PRIMARY KEY,
-                    payload jsonb NOT NULL,
-                    applied_at timestamptz NOT NULL DEFAULT clock_timestamp()
-                )"""
-            )
 
     def send(self, job_id: UUID, payload: dict[str, Any]) -> DeliveryResult:
         with psycopg.connect(self._database_url) as connection:

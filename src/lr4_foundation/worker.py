@@ -29,15 +29,17 @@ def main() -> None:
         signal.signal(signal.SIGTERM, lambda _signum, _frame: stop.set())
     parser = argparse.ArgumentParser()
     parser.add_argument("--once", action="store_true", help="process at most one available job")
+    parser.add_argument("--demo", action="store_true", help="enable the demonstration adapter")
     args = parser.parse_args()
+    consumers = {}
+    if args.demo:
+        consumers["demo"] = PostgresDemoAdapter(
+            settings.database_url,
+            drop_ack_once=os.environ.get("LR4_DEMO_DROP_ACK_ONCE") == "1",
+        )
     runner = ProcessOne(
         PostgresOutboxRepository(settings.database_url),
-        {
-            "demo": PostgresDemoAdapter(
-                settings.database_url,
-                drop_ack_once=os.environ.get("LR4_DEMO_DROP_ACK_ONCE") == "1",
-            )
-        },
+        consumers,
     )
     logger.info("Worker ready; schema version %s", result.schema_version)
     owner = f"worker-{uuid4()}"

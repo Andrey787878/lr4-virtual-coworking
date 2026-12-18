@@ -140,7 +140,7 @@ def test_outbox_transaction_restart_reconcile_retry_and_lease_fencing():
     env["DATABASE_URL"] = TEST_DATABASE_URL
     env["LR4_DEMO_DROP_ACK_ONCE"] = "1"
     first = subprocess.run(
-        [sys.executable, "-m", "lr4_foundation.worker", "--once"],
+        [sys.executable, "-m", "lr4_foundation.worker", "--demo", "--once"],
         env=env,
         capture_output=True,
         text=True,
@@ -168,7 +168,7 @@ def test_outbox_transaction_restart_reconcile_retry_and_lease_fencing():
     # New OS process sees unknown outcome, reconciles the same ID, and accepts it.
     env.pop("LR4_DEMO_DROP_ACK_ONCE")
     second = subprocess.run(
-        [sys.executable, "-m", "lr4_foundation.worker", "--once"],
+        [sys.executable, "-m", "lr4_foundation.worker", "--demo", "--once"],
         env=env,
         capture_output=True,
         text=True,
@@ -196,6 +196,23 @@ def test_outbox_transaction_restart_reconcile_retry_and_lease_fencing():
         ] == ["unknown", "accepted"]
     # Accepted jobs are not claimed again.
     assert PostgresOutboxRepository(TEST_DATABASE_URL).claim("repeat") is None
+
+    # A normal worker pass does not initialize the demo adapter or its table.
+    with psycopg.connect(TEST_DATABASE_URL) as connection:
+        connection.execute("DROP TABLE demo_adapter_effects")
+    normal = subprocess.run(
+        [sys.executable, "-m", "lr4_foundation.worker", "--once"],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert normal.returncode == 0, normal.stderr
+    with psycopg.connect(TEST_DATABASE_URL) as connection:
+        table = connection.execute(
+            "SELECT to_regclass('public.demo_adapter_effects')"
+        ).fetchone()[0]
+        assert table is None
 
     # A non-accepted result is resent with the exact same ID.
     retry_id = uuid4()

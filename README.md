@@ -28,9 +28,11 @@ lr4-worker
 
 Миграция `0002_durable_outbox` добавляет события, задания и журнал попыток.
 Worker обрабатывает задания с атомарной арендой. `lr4-worker --once` выполняет
-один проход и завершает процесс. В поставке зарегистрирован демонстрационный
-consumer `demo`; новые обработчики подключаются через объявленный `JobAdapter`
-и регистрацию в composition root. `enqueue(connection, ...)` использует
+один проход и завершает процесс. Обычный запуск не включает демонстрационный
+адаптер и не создаёт его таблицу. Для стендовых заданий запускайте worker с
+явным флагом `--demo`, например `lr4-worker --demo --once`. Новые обработчики
+подключаются через объявленный `JobAdapter` и регистрацию в composition root.
+`enqueue(connection, ...)` использует
 переданное соединение/транзакцию и не выполняет скрытый commit.
 
 Для развертывания соберите wheel (`python -m build`) и установите его в целевое
@@ -46,6 +48,9 @@ $env:TEST_DATABASE_URL = "postgresql://.../lr4_task044_test"
 python -m pytest -v `
   tests/test_postgres_integration.py::test_outbox_transaction_restart_reconcile_retry_and_lease_fencing
 ```
+
+Таблицу `demo_adapter_effects` подготавливает интеграционный тест. Сам адаптер
+не выполняет DDL при инициализации; его можно включить только параметром `--demo`.
 
 Тест в одной транзакции записывает стендовое предметное изменение, событие и
 задание, а также подтверждает откат. Затем отдельный worker-процесс записывает
@@ -63,7 +68,7 @@ PostgreSQL, не в памяти worker.
 `TEST_DATABASE_URL` и `UPGRADE_DATABASE_URL`. Команды сборки, тестов и анализа:
 
 ```powershell
-python -m build
+python -m build --outdir ../dist
 python -m pytest -v
 python -m ruff check .
 $env:OPENSPEC_TELEMETRY = '0'

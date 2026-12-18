@@ -2,9 +2,7 @@
 
 from alembic import op
 
-from lr4_foundation.schema import SCHEMA_REVISION
-
-revision = SCHEMA_REVISION
+revision = "0001_foundation"
 down_revision = None
 branch_labels = None
 depends_on = None

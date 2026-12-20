@@ -162,22 +162,13 @@ def main() -> None:
     https_origin = os.environ.get("HTTPS_ORIGIN", "https://localhost:8443")
     tls_cert_file = os.environ.get("TLS_CERT_FILE")
     tls_key_file = os.environ.get("TLS_KEY_FILE")
-    if bool(tls_cert_file) != bool(tls_key_file):
-        raise RuntimeError("TLS_CERT_FILE and TLS_KEY_FILE must be set together")
+    if not tls_cert_file or not tls_key_file:
+        raise RuntimeError("TLS_CERT_FILE and TLS_KEY_FILE are required")
     app = create_app(
         create_readiness(settings.database_url),
         create_job_status(settings.database_url),
         https_origin=https_origin,
     )
-    if not tls_cert_file or not tls_key_file:
-        app.run(
-            host=settings.app_host,
-            port=settings.app_port,
-            debug=False,
-            use_reloader=False,
-        )
-        return
-
     parsed_origin = urlsplit(https_origin)
     https_port = parsed_origin.port or 443
     https_server = make_server(
@@ -190,3 +181,7 @@ def main() -> None:
     http_server = make_server(settings.app_host, settings.app_port, app, threaded=True)
     Thread(target=http_server.serve_forever, daemon=True).start()
     https_server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

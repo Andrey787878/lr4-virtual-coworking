@@ -17,6 +17,6 @@
 - [ ] 4.2 Measure AC-27 and the separate POL-13 target with the required load and business scenarios.
 
 ## 5. TASK-002 status page performance (POL-13)
-- [ ] 5.1 Bound and reuse PostgreSQL connections for web status reads after 1.2, keeping demo isolation.
-- [ ] 5.2 Serve Flask over HTTPS and HTTP using a production server after 2.1, preserving all transport checks.
-- [ ] 5.3 Run regression, both local load profiles and independent review after 5.1 and 5.2. Report separately from 4.1 and 4.2.
+- [x] 5.1 Bound and reuse PostgreSQL connections for web status reads after 1.2, keeping demo isolation.
+- [x] 5.2 Serve Flask over HTTPS and HTTP using a production server after 2.1, preserving all transport checks.
+- [x] 5.3 Run regression, both local load profiles and independent review after 5.1 and 5.2. Report separately from 4.1 and 4.2.

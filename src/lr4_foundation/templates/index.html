@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <title>Место — Статус задания</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Место — главная">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span>место<span class="brand-period">.</span></span>
+    </a>
+    <span class="topbar-note"><span class="live-dot"></span>тихое место для вашей работы</span>
+  </header>
+  <main class="page-wrap">
+    <section class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span>ВИРТУАЛЬНЫЙ КОВОРКИНГ</p>
+        <h1>Статус<br>задания<span class="title-dot">.</span></h1>
+        <p class="intro">Проверьте, как продвигается ваше задание. Введите его идентификатор — мы покажем последние события.</p>
+        <form class="lookup-form" action="/status" method="post">
+          <label for="job_id">Идентификатор задания</label>
+          <div class="input-row">
+            <input id="job_id" name="job_id" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Например, 550e8400-e29b-…" required>
+            <button type="submit">Проверить <span aria-hidden="true">↗</span></button>
+          </div>
+          <p class="form-hint"><span class="hint-icon" aria-hidden="true">i</span> UUID задания можно найти в ответе сервиса, который его создал.</p>
+        </form>
+      </div>
+      <div class="art-card" aria-label="Иллюстрация рабочего места в коворкинге" role="img">
+        <span class="art-caption">СВОЙ РИТМ · СВОЁ МЕСТО</span>
+        <svg class="workspace-art" viewBox="0 0 560 470" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="34" y="34" width="492" height="402" rx="8" fill="#e9eee5"/>
+          <path d="M34 342h492v86a8 8 0 0 1-8 8H42a8 8 0 0 1-8-8z" fill="#d9e2d7"/>
+          <rect x="78" y="74" width="183" height="160" rx="4" fill="#fffdf8" stroke="#174738" stroke-width="3"/>
+          <path d="M169.5 75v158M80 154h179" stroke="#174738" stroke-width="3"/>
+          <path d="M82 150c26-38 49-46 87-20 27-32 58-25 88 8v94H82z" fill="#c7d9ca"/>
+          <circle cx="218" cy="105" r="17" fill="#e8a34f"/>
+          <path d="M91 225h158" stroke="#174738" stroke-width="4"/>
+          <path d="M101 234v16m137-16v16" stroke="#174738" stroke-width="3"/>
+          <rect x="118" y="271" width="311" height="18" rx="3" fill="#b96d43"/>
+          <path d="M137 289v118m271-118v118" stroke="#174738" stroke-width="5"/>
+          <path d="M125 407h31m263 0h-31" stroke="#174738" stroke-width="5" stroke-linecap="round"/>
+          <rect x="211" y="185" width="145" height="85" rx="6" fill="#174738"/>
+          <rect x="219" y="193" width="129" height="67" rx="2" fill="#e9eee5"/>
+          <path d="M229 245l31-31 20 18 21-24 37 37z" fill="#c6d9c9"/>
+          <circle cx="325" cy="207" r="6" fill="#e8a34f"/>
+          <path d="M277 270v12m-27 0h54" stroke="#174738" stroke-width="5" stroke-linecap="round"/>
+          <path d="M385 271v-64l-32-37" fill="none" stroke="#174738" stroke-width="5" stroke-linecap="round"/>
+          <path d="M340 162q20-16 42 1l-9 24h-27z" fill="#e8a34f" stroke="#174738" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M393 268q-4-48 18-68m-16 42q-28-25-35-47m34 34q22-30 38-35" fill="none" stroke="#174738" stroke-width="4" stroke-linecap="round"/>
+          <path d="M373 268h57l-7 27h-43z" fill="#c96f4a" stroke="#174738" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M407 207q-2-26 20-30m-22 51q-26-1-34-20m42 5q18-20 32-13" fill="none" stroke="#7c9a70" stroke-width="8" stroke-linecap="round"/>
+          <rect x="76" y="305" width="77" height="39" rx="19" fill="#f2d9bf"/>
+          <path d="M93 324h42" stroke="#b96d43" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="165" cy="324" r="4" fill="#e8a34f"/>
+          <path d="M463 87v71m-19-71h38m-31 0q-4-24 12-24t12 24" stroke="#174738" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="463" cy="169" r="8" fill="#e8a34f"/>
+          <path d="M448 191h30" stroke="#174738" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="463" cy="208" r="2.5" fill="#174738"/><circle cx="463" cy="220" r="2.5" fill="#174738"/>
+          <path d="M70 379q23-19 44 0m-32 0v30m20-30v30" stroke="#7c9a70" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </svg>
+        <span class="art-stamp"><span>делу</span><span>время</span></span>
+      </div>
+    </section>
+    <aside class="bottom-note"><span class="note-star" aria-hidden="true">✳</span><p><strong>Небольшая подсказка</strong><br>Скопируйте UUID целиком, включая дефисы, чтобы найти нужное задание.</p><span class="note-rule"></span></aside>
+  </main>
+  <footer class="footer"><span>место<span class="brand-period">.</span></span><span>Рабочее пространство, где всё на своём месте.</span></footer>
+</body>
+</html>

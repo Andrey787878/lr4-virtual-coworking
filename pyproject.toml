@@ -29,7 +29,12 @@ package-dir = {"" = "src"}
 where = ["src"]
 
 [tool.setuptools.package-data]
-lr4_foundation = ["migrations/script.py.mako", "migrations/versions/*.py"]
+lr4_foundation = [
+    "migrations/script.py.mako",
+    "migrations/versions/*.py",
+    "templates/*.html",
+    "static/*.css",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <title>{{ code }} — Место</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/" aria-label="Место — главная"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>место<span class="brand-period">.</span></span></a><span class="topbar-note"><span class="live-dot"></span>тихое место для вашей работы</span></header>
+  <main class="error-wrap">
+    <p class="eyebrow"><span class="eyebrow-line"></span>ЧТО-ТО ПОШЛО НЕ ТАК</p>
+    <div class="error-code">{{ code }}<span class="title-dot">.</span></div>
+    <h1>Не удалось открыть страницу</h1>
+    <p class="error-message">{{ message }}</p>
+    <a class="button-primary" href="/">На главную <span aria-hidden="true">↗</span></a>
+  </main>
+  <footer class="footer"><span>место<span class="brand-period">.</span></span><span>Рабочее пространство, где всё на своём месте.</span></footer>
+</body>
+</html>

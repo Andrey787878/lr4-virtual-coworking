@@ -41,11 +41,40 @@ python -m pip install -e ".[dev]"
 
 Задайте `DATABASE_URL` в окружении запускающего процесса. `.env.example`
 перечисляет доступные параметры, но пакет не загружает `.env` автоматически.
-Запустите миграции, затем web и worker в отдельных терминалах:
+Например, из PowerShell в корне проекта:
 
 ```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+$env:DATABASE_URL = "postgresql://localhost:5432/lr4"
+$env:APP_HOST = "127.0.0.1"
+$env:APP_PORT = "8000"
+$env:HTTPS_ORIGIN = "https://localhost:8443"
+openssl req -x509 -newkey rsa:3072 -nodes `
+  -keyout .\localhost-key.pem -out .\localhost-cert.pem -days 30 `
+  -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost"
+$env:TLS_CERT_FILE = (Resolve-Path .\localhost-cert.pem).Path
+$env:TLS_KEY_FILE = (Resolve-Path .\localhost-key.pem).Path
 lr4-migrate
 lr4-web
+```
+
+`lr4-web` запускает два слушателя с указанным сертификатом: HTTP на
+`APP_HOST:APP_PORT` (здесь `127.0.0.1:8000`) служит только для перенаправления
+GET/HEAD на фиксированный `HTTPS_ORIGIN` и для readiness `GET/HEAD
+/health/ready`; HTTPS на порту из `HTTPS_ORIGIN` (здесь `8443`) обслуживает
+страницы и API. Остальные HTTP-методы получают 403. Браузер обычно покажет
+предупреждение для созданного выше самоподписанного сертификата; для обычного
+доступа используйте сертификат, доверенный клиентами. Без обоих TLS-файлов
+запускается только HTTP-слушатель. Переменные `TLS_CERT_FILE` и `TLS_KEY_FILE`
+нужно задавать вместе.
+
+В отдельном PowerShell окне запустите worker с теми же настройками БД:
+
+```powershell
+$env:DATABASE_URL = "postgresql://localhost:5432/lr4"
 lr4-worker
 ```
 

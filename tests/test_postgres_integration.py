@@ -58,6 +58,31 @@ def test_fresh_migration_repeat_upgrade_and_readiness():
             cursor.execute("UPDATE alembic_version SET version_num = '0002_durable_outbox'")
 
 
+def test_job_status_adapter_exposes_only_demo_consumer_jobs():
+    from lr4_foundation.infrastructure.job_status_postgres import PostgresJobStatusQuery
+
+    assert TEST_DATABASE_URL is not None
+    upgrade_database(TEST_DATABASE_URL)
+    demo_id, other_id = uuid4(), uuid4()
+    demo_event_id, other_event_id = uuid4(), uuid4()
+    with psycopg.connect(TEST_DATABASE_URL) as connection:
+        connection.execute(
+            "INSERT INTO outbox_events (id, event_type, payload) "
+            "VALUES (%s, %s, '{}'::jsonb), (%s, %s, '{}'::jsonb)",
+            (demo_event_id, "demo-test", other_event_id, "other-test"),
+        )
+        connection.execute(
+            "INSERT INTO outbox_jobs (id, event_id, consumer, payload) "
+            "VALUES (%s, %s, 'demo', '{}'::jsonb), "
+            "(%s, %s, 'another-consumer', '{}'::jsonb)",
+            (demo_id, demo_event_id, other_id, other_event_id),
+        )
+
+    query = PostgresJobStatusQuery(TEST_DATABASE_URL)
+    assert query.get(demo_id) is not None
+    assert query.get(other_id) is None
+
+
 def test_upgrade_from_task001_foundation():
     assert UPGRADE_DATABASE_URL is not None
     with psycopg.connect(UPGRADE_DATABASE_URL) as connection:

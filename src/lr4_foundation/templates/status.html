@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <title>Статус задания — Место</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Место — главная"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>место<span class="brand-period">.</span></span></a>
+    <span class="topbar-note"><span class="live-dot"></span>тихое место для вашей работы</span>
+  </header>
+  <main class="page-wrap result-wrap">
+    <a class="back-link" href="/">← <span>К проверке задания</span></a>
+    <section class="result-heading">
+      <p class="eyebrow"><span class="eyebrow-line"></span>КАРТОЧКА ЗАДАНИЯ</p>
+      <h1>Статус задания<span class="title-dot">.</span></h1>
+      <p class="job-id">{{ job.id }}</p>
+    </section>
+    {% set status_labels = {'pending': 'В очереди', 'processing': 'В работе', 'accepted': 'Принято'} %}
+    {% set current_status = job.status|string|lower %}
+    <section class="status-panel">
+      <div class="status-summary">
+        <span class="status-kicker">ТЕКУЩИЙ СТАТУС</span>
+        <span class="status-pill {{ 'status-completed' if current_status == 'accepted' else 'status-' ~ current_status }}"><span class="status-pip"></span>{{ status_labels.get(current_status, 'Ответ не получен') }}</span>
+        {% if current_status in ['pending', 'processing'] %}<span class="refresh-note"><span class="refresh-spin" aria-hidden="true">↻</span>Страница обновится автоматически</span>{% endif %}
+      </div>
+      <div class="timeline-block">
+        <h2>История задания</h2>
+        {% if job.attempts %}
+        <ol class="timeline">
+          {% for attempt in job.attempts %}
+          <li class="timeline-item">
+            <span class="timeline-marker" aria-hidden="true"><span></span></span>
+            <div class="timeline-content">
+              <div class="event-title">{{ {'send': 'Отправка задания', 'reconcile': 'Сверка результата'}.get(attempt.phase|string|lower, 'Этап обработки') }}</div>
+              <div class="event-meta"><span>{{ {'processing': 'Обрабатывается', 'accepted': 'Принято', 'not_accepted': 'Не принято', 'unknown': 'Ответ не получен', 'reconcile_unavailable': 'Сверка недоступна', 'stale_lease': 'Срок обработки истёк'}.get(attempt.outcome|string|lower, 'Ответ не получен') }}</span><span>{{ attempt.started_at.strftime('%d.%m.%Y %H:%M:%S') }} UTC</span></div>
+              {% if attempt.finished_at %}<div class="event-finish">Завершено: {{ attempt.finished_at.strftime('%d.%m.%Y %H:%M:%S') }} UTC</div>{% endif %}
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="empty-history">Событий пока нет.</p>
+        {% endif %}
+      </div>
+    </section>
+    <div class="result-actions"><a class="button-secondary" href="/">← Вернуться к проверке</a></div>
+  </main>
+  <footer class="footer"><span>место<span class="brand-period">.</span></span><span>Рабочее пространство, где всё на своём месте.</span></footer>
+  {% if current_status in ['pending', 'processing'] %}
+  <script>
+    window.addEventListener('load', () => {
+      const navigation = performance.getEntriesByType('navigation')[0];
+      const requestStart = navigation ? navigation.requestStart : 0;
+      const remaining = Math.max(0, requestStart + 3000 - performance.now());
+      let refreshScheduled = false;
+      if (!refreshScheduled) {
+        refreshScheduled = true;
+        window.setTimeout(() => window.location.reload(), remaining);
+      }
+    }, { once: true });
+  </script>
+  {% endif %}
+</body>
+</html>

@@ -2,19 +2,29 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 import psycopg
 
 from lr4_foundation.application.job_status import AttemptView, JobStatusView
 
+if TYPE_CHECKING:
+    from psycopg_pool import ConnectionPool
+
 
 class PostgresJobStatusQuery:
-    def __init__(self, database_url: str) -> None:
+    def __init__(self, database_url: str, pool: ConnectionPool | None = None) -> None:
         self._database_url = database_url
+        self._pool = pool
 
     def get(self, job_id: UUID) -> JobStatusView | None:
-        with psycopg.connect(self._database_url) as connection:
+        connection_context = (
+            self._pool.connection()
+            if self._pool is not None
+            else psycopg.connect(self._database_url)
+        )
+        with connection_context as connection:
             with connection.transaction():
                 connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
                 connection.execute("SET LOCAL TIME ZONE 'UTC'")

@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
-from threading import Thread
 from urllib.parse import urlsplit
 from uuid import UUID
 
 from flask import Flask, abort, jsonify, redirect, render_template, request
-from werkzeug.serving import make_server
+from hypercorn.asyncio import serve
+from hypercorn.config import Config
 
 from lr4_foundation import __version__
 from lr4_foundation.application.job_status import GetJobStatus, JobStatusView
@@ -155,7 +156,7 @@ def _serialize_job(job: JobStatusView) -> dict[str, object]:
 
 
 def main() -> None:
-    from lr4_foundation.bootstrap import create_job_status, create_readiness
+    from lr4_foundation.bootstrap import create_readiness, pooled_job_status
     from lr4_foundation.config import Settings
 
     settings = Settings.from_environment()
@@ -164,23 +165,23 @@ def main() -> None:
     tls_key_file = os.environ.get("TLS_KEY_FILE")
     if not tls_cert_file or not tls_key_file:
         raise RuntimeError("TLS_CERT_FILE and TLS_KEY_FILE are required")
-    app = create_app(
-        create_readiness(settings.database_url),
-        create_job_status(settings.database_url),
-        https_origin=https_origin,
-    )
     parsed_origin = urlsplit(https_origin)
     https_port = parsed_origin.port or 443
-    https_server = make_server(
-        settings.app_host,
-        https_port,
-        app,
-        threaded=True,
-        ssl_context=(tls_cert_file, tls_key_file),
-    )
-    http_server = make_server(settings.app_host, settings.app_port, app, threaded=True)
-    Thread(target=http_server.serve_forever, daemon=True).start()
-    https_server.serve_forever()
+    with pooled_job_status(settings.database_url) as job_status:
+        app = create_app(
+            create_readiness(settings.database_url),
+            job_status,
+            https_origin=https_origin,
+        )
+        config = Config()
+        config.bind = [f"{settings.app_host}:{https_port}"]
+        config.insecure_bind = [f"{settings.app_host}:{settings.app_port}"]
+        config.certfile = tls_cert_file
+        config.keyfile = tls_key_file
+        config.backlog = 1024
+        config.max_app_queue_size = 10
+        config.graceful_timeout = 30
+        asyncio.run(serve(app, config, mode="wsgi"))
 
 
 if __name__ == "__main__":
